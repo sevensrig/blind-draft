@@ -551,6 +551,31 @@ test('a name typed on /online carries into a rooms browser join', async ({ brows
 	await expect(host.getByText('Player 2')).toHaveCount(0);
 });
 
+test('the rooms browser names each room after its host', async ({ browser }) => {
+	const host = await device(browser, 'Sri');
+	const guest = await device(browser, 'Alex');
+
+	await host.getByRole('button', { name: '3 players' }).click();
+	await host.getByRole('button', { name: /^Fast Food/ }).click();
+	await host.getByRole('button', { name: /Create room/ }).click();
+	await host.waitForURL(/\/online\/room\?id=/);
+	const roomId = new URL(host.url()).searchParams.get('id') ?? '';
+	const code = ((await host.locator('.code strong').textContent()) ?? '').trim();
+
+	const browser2 = await (await browser.newContext()).newPage();
+	await browser2.goto('/online/rooms');
+	const row = browser2.locator(`[data-room-id="${roomId}"]`);
+	await expect(row).toContainText("Sri's room", { timeout: 15_000 });
+
+	// Still the host's room once someone else sits down.
+	await guest.locator('.code').fill(code);
+	await guest.getByRole('button', { name: 'Join', exact: true }).click();
+	await guest.waitForURL(/\/online\/room\?id=/);
+	await browser2.reload();
+	await expect(row).toContainText("Sri's room", { timeout: 15_000 });
+	await expect(row).not.toContainText('Alex');
+});
+
 test('leaving a lobby drops it from the public rooms browser', async ({ browser }) => {
 	const host = await device(browser, 'Sri');
 
