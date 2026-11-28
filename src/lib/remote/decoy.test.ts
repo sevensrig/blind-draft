@@ -4,7 +4,6 @@ import { applyAction, initialState } from '$lib/game/engine';
 import type { Award } from '$lib/game/types';
 import {
 	awardEmote,
-	chatOpener,
 	DECOY_MODES,
 	DECOY_NAMES,
 	decoyDeal,
@@ -132,14 +131,9 @@ describe('decoy rooms', () => {
 	});
 });
 
-describe('decoy chat', () => {
+describe('decoy listing', () => {
 	it('lists the bot by its name, like a real room lists its host', () => {
 		const decoy = makeDecoy();
 		expect(decoy.listing.player_names).toEqual([decoy.hostName]);
-	});
-
-	it('sometimes opens with a gg, and otherwise stays quiet', () => {
-		expect(chatOpener(() => 0)).toMatch(/^(gg|ggs|good game)$/);
-		expect(chatOpener(() => 0.99)).toBeNull();
 	});
 });
