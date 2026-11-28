@@ -9,6 +9,8 @@
 	import NamePrompt from '$lib/components/NamePrompt.svelte';
 	import RematchPanel from '$lib/components/RematchPanel.svelte';
 	import ResultsScreen from '$lib/components/ResultsScreen.svelte';
+	import RoomChat from '$lib/components/RoomChat.svelte';
+	import { CHAT_MAX, containsSlur } from '$lib/data/moderation';
 	import { clearState, loadState } from '$lib/game/persist';
 	import { game } from '$lib/game/store.svelte';
 	import { LOBBY_HOSTS, RemoteError, supabase } from '$lib/remote/client';
@@ -19,11 +21,14 @@
 		type Decoy,
 		EMOTE_DELAY_MS,
 		EMOTE_QUIET_MS,
+		CHAT_PAUSE_MS,
+		CHAT_TYPING_MS,
 		IDLE_NUDGE_MS,
 		IDLE_QUIT_MS,
 		OFFER_DELAY_MS,
 		awardEmote,
 		between,
+		chatOpener,
 		decoyAge,
 		decoyDeal,
 		decoySettings,
@@ -38,7 +43,13 @@
 	import { EMOTE_MS, type EmoteId, emoteById } from '$lib/remote/emotes';
 	import { recallName, rememberName } from '$lib/remote/identity';
 	import { room } from '$lib/remote/room.svelte';
-	import type { EmoteEvent, RematchOffer, RoomListing, RoomSettings } from '$lib/remote/types';
+	import type {
+		ChatMessage,
+		EmoteEvent,
+		RematchOffer,
+		RoomListing,
+		RoomSettings
+	} from '$lib/remote/types';
 	import { SITE_NAME } from '$lib/site';
 
 	/**
@@ -206,6 +217,61 @@
 		bubbles = [];
 	}
 
+	/*
+	 * The post-game chat, kept on this device: nobody else is in the room. The bot
+	 * may open with a "gg" (typing dots first, like the real chat) and never replies.
+	 */
+	let chatLog = $state<ChatMessage[]>([]);
+	let chatId = 0;
+	let botTyping = $state(false);
+	const chatTimers = new Set<ReturnType<typeof setTimeout>>();
+
+	function chatLater(run: () => void, ms: number) {
+		const timer = setTimeout(() => {
+			chatTimers.delete(timer);
+			run();
+		}, ms);
+		chatTimers.add(timer);
+	}
+
+	function botSays(text: string | null, pause = between(CHAT_PAUSE_MS)) {
+		if (!text) return;
+		chatLater(() => {
+			botTyping = true;
+			chatLater(() => {
+				botTyping = false;
+				if (!botLeft) chatLog = [...chatLog, { id: ++chatId, seat: 1, body: text }];
+			}, between(CHAT_TYPING_MS));
+		}, pause);
+	}
+
+	async function sayToBot(text: string): Promise<void> {
+		// The same refusals the real chat gives, so it reads the same.
+		if (text.length > CHAT_MAX) throw new Error(`Keep it under ${CHAT_MAX} characters`);
+		if (containsSlur(text)) throw new Error("Slurs aren't allowed in chat");
+		chatLog = [...chatLog, { id: ++chatId, seat: 0, body: text }];
+		pokes++;
+	}
+
+	function clearChat() {
+		for (const timer of chatTimers) clearTimeout(timer);
+		chatTimers.clear();
+		chatLog = [];
+		botTyping = false;
+	}
+
+	/** Once per results screen, the bot may open with a "gg". */
+	let opened = false;
+	$effect(() => {
+		if (!atResults) {
+			opened = false;
+			return;
+		}
+		if (opened) return;
+		opened = true;
+		botSays(chatOpener());
+	});
+
 	/** The award the bot last reacted to. Plain, so reacting doesn't re-run the effect. */
 	let reacted: unknown = null;
 	$effect(() => {
@@ -216,6 +282,7 @@
 	});
 
 	function playAgain(settings: RoomSettings) {
+		clearChat();
 		const [human, bot] = game.state.players;
 		offer = null;
 		settled = false;
@@ -253,8 +320,10 @@
 	/** Present ids already looked up, so a key with no listing isn't fetched every sync. */
 	const looked = new Set<string>();
 
-	const COLUMNS =
-		'room_id, category_label, variant_label, budget, slots, max_players, players, created_at';
+	// Everything, not a column list: the site deploys minutes before CI pushes a
+	// migration, and naming a column that isn't there yet fails the whole page.
+	// The table is a public projection, so nothing in it needs leaving out.
+	const COLUMNS = '*';
 
 	onMount(() => {
 		// A reload mid decoy game resumes it here. Any other saved game is left for
@@ -324,6 +393,7 @@
 	}
 
 	onDestroy(() => {
+		clearChat();
 		clearTimeout(acceptTimer);
 		clearEmotes();
 		if (channel) void supabase().removeChannel(channel);
@@ -350,6 +420,7 @@
 
 	/** Back to the list, where somebody new replaces the room just played. */
 	function leaveDecoy() {
+		clearChat();
 		clearTimeout(acceptTimer);
 		clearEmotes();
 		decoyGame = false;
@@ -428,6 +499,16 @@
 					onCancel={cancelRematch}
 				/>
 			{/snippet}
+			{#snippet chat()}
+				<RoomChat
+					seat={0}
+					{names}
+					messages={chatLog}
+					send={sayToBot}
+					typingSeat={botTyping ? 1 : null}
+					closed={botLeft ? `${botName} left, so chat is closed.` : null}
+				/>
+			{/snippet}
 		</ResultsScreen>
 	{:else}
 		<BidScreen seat={0} onQuit={leaveDecoy} {emotes}>
@@ -480,6 +561,9 @@
 							disabled={joining !== null}
 							onclick={() => start(listing)}
 						>
+							{#if listing.player_names?.length}
+								<span class="row__who">{listing.player_names[0]}'s room</span>
+							{/if}
 							<span class="row__cat">
 								{listing.category_label}{listing.variant_label ? ` · ${listing.variant_label}` : ''}
 							</span>
@@ -592,7 +676,7 @@
 	.row {
 		display: grid;
 		grid-template-columns: 1fr auto;
-		grid-template-areas: 'cat go' 'meta go';
+		grid-template-areas: 'who go' 'cat go' 'meta go';
 		align-items: center;
 		gap: 0.1rem 0.6rem;
 		width: 100%;
@@ -610,6 +694,13 @@
 
 	.row:disabled {
 		opacity: 0.5;
+	}
+
+	.row__who {
+		grid-area: who;
+		font-size: 0.65rem;
+		font-weight: 900;
+		overflow-wrap: anywhere;
 	}
 
 	.row__cat {

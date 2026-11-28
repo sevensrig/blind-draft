@@ -97,6 +97,26 @@ export function replyEmote(sent: EmoteId, random = Math.random): EmoteId | null 
 	return reply && random() < 1 / 3 ? reply : null;
 }
 
+/* ------------------------------------------------------------------ *
+ * Post-game chat
+ *
+ * Real rooms open a chat at the results, so the decoy does too. The bot says
+ * little, as most people do: sometimes a "gg", and it never answers back.
+ * ------------------------------------------------------------------ */
+
+/** Chance the bot opens the chat itself once the results are up. */
+export const CHAT_OPEN_CHANCE = 0.4;
+/** Before it starts typing, and how long it types for. */
+export const CHAT_PAUSE_MS = [3000, 6000] as const;
+export const CHAT_TYPING_MS = [1200, 2800] as const;
+
+const SIGN_OFFS = ['gg', 'gg', 'good game', 'ggs'];
+
+/** What the bot opens with, or null for silence. */
+export function chatOpener(random = Math.random): string | null {
+	return random() < CHAT_OPEN_CHANCE ? pick(SIGN_OFFS, random) : null;
+}
+
 export const between = ([low, high]: readonly [number, number], random = Math.random) =>
 	low + (high - low) * random();
 
@@ -105,6 +125,7 @@ export function makeDecoy(random: () => number = Math.random, avoid?: Decoy | nu
 	const modes = DECOY_MODES.filter((mode) => mode.categoryId !== avoid?.categoryId);
 	const names = DECOY_NAMES.filter((name) => name !== avoid?.hostName);
 	const mode = pick(modes, random);
+	const hostName = pick(names, random);
 	const variantId = pick(mode.variantIds, random);
 	const category = getCategory(mode.categoryId);
 	if (!category) throw new Error(`decoy category missing: ${mode.categoryId}`);
@@ -116,11 +137,12 @@ export function makeDecoy(random: () => number = Math.random, avoid?: Decoy | nu
 			variant_label: hasVariants(category) ? variant.label : null,
 			budget: DEFAULT_BUDGET,
 			slots: category.roster?.length ?? DEFAULT_SLOTS,
+			player_names: [hostName],
 			created_at: new Date().toISOString()
 		},
 		categoryId: category.id,
 		variantId: variant.id,
-		hostName: pick(names, random)
+		hostName
 	};
 }
 
