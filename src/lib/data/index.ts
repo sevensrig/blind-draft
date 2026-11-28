@@ -39,7 +39,9 @@ import { TRADER_JOES } from './trader-joes';
 import { PERFECT_LIFE } from './perfect-life';
 import { SUMMER_DAY } from './summer-day';
 import { SUPERHEROES } from './superheroes';
+import { CARS } from './cars';
 import { DREAM_HOUSE } from './dream-house';
+import { PERFECT_SCHOOL } from './perfect-school';
 
 /** The content registry. Everything ships in the bundle — no runtime fetches. */
 export const CATEGORIES: Category[] = [
@@ -164,6 +166,14 @@ export const CATEGORIES: Category[] = [
 		variants: [variant('superheroes', 'Superheroes', SUPERHEROES)]
 	},
 	{
+		id: 'cars',
+		label: 'Cars',
+		icon: 'car-side',
+		blurb: 'Pick your ride.',
+		accent: 'red',
+		variants: [variant('cars', 'Cars', CARS)]
+	},
+	{
 		id: 'fast-food',
 		label: 'Fast Food',
 		icon: 'burger',
@@ -226,6 +236,14 @@ export const CATEGORIES: Category[] = [
 		blurb: 'Build the house you always wanted.',
 		accent: 'yellow',
 		variants: [variant('dream-house', 'Dream House', DREAM_HOUSE)]
+	},
+	{
+		id: 'perfect-school',
+		label: 'Perfect School',
+		icon: 'school',
+		blurb: 'The school you wish you went to.',
+		accent: 'yellow',
+		variants: [variant('perfect-school', 'Perfect School', PERFECT_SCHOOL)]
 	}
 ];
 

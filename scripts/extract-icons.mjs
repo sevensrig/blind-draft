@@ -27,6 +27,8 @@ const WANTED = [
 	'burger',
 	'mask',
 	'house-chimney',
+	'school',
+	'car-side',
 	'glass-water',
 	'wand-magic-sparkles',
 	'umbrella-beach',
