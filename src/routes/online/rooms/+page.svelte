@@ -10,7 +10,7 @@
 	import RematchPanel from '$lib/components/RematchPanel.svelte';
 	import ResultsScreen from '$lib/components/ResultsScreen.svelte';
 	import RoomChat from '$lib/components/RoomChat.svelte';
-	import { CHAT_MAX, containsSlur } from '$lib/data/moderation';
+	import { CHAT_MAX, censorSwears, containsSlur } from '$lib/data/moderation';
 	import { clearState, loadState } from '$lib/game/persist';
 	import { game } from '$lib/game/store.svelte';
 	import { LOBBY_HOSTS, RemoteError, supabase } from '$lib/remote/client';
@@ -21,14 +21,11 @@
 		type Decoy,
 		EMOTE_DELAY_MS,
 		EMOTE_QUIET_MS,
-		CHAT_PAUSE_MS,
-		CHAT_TYPING_MS,
 		IDLE_NUDGE_MS,
 		IDLE_QUIT_MS,
 		OFFER_DELAY_MS,
 		awardEmote,
 		between,
-		chatOpener,
 		decoyAge,
 		decoyDeal,
 		decoySettings,
@@ -219,58 +216,24 @@
 
 	/*
 	 * The post-game chat, kept on this device: nobody else is in the room. The bot
-	 * may open with a "gg" (typing dots first, like the real chat) and never replies.
+	 * never says anything in it. Messages get the real chat's checks, swears
+	 * starred and slurs refused, so it reads the same as a real room.
 	 */
 	let chatLog = $state<ChatMessage[]>([]);
 	let chatId = 0;
-	let botTyping = $state(false);
-	const chatTimers = new Set<ReturnType<typeof setTimeout>>();
 
-	function chatLater(run: () => void, ms: number) {
-		const timer = setTimeout(() => {
-			chatTimers.delete(timer);
-			run();
-		}, ms);
-		chatTimers.add(timer);
-	}
-
-	function botSays(text: string | null, pause = between(CHAT_PAUSE_MS)) {
-		if (!text) return;
-		chatLater(() => {
-			botTyping = true;
-			chatLater(() => {
-				botTyping = false;
-				if (!botLeft) chatLog = [...chatLog, { id: ++chatId, seat: 1, body: text }];
-			}, between(CHAT_TYPING_MS));
-		}, pause);
-	}
-
-	async function sayToBot(text: string): Promise<void> {
-		// The same refusals the real chat gives, so it reads the same.
+	async function sayToBot(raw: string): Promise<void> {
+		const text = raw.trim();
+		if (!text) throw new Error('Say something first');
 		if (text.length > CHAT_MAX) throw new Error(`Keep it under ${CHAT_MAX} characters`);
 		if (containsSlur(text)) throw new Error("Slurs aren't allowed in chat");
-		chatLog = [...chatLog, { id: ++chatId, seat: 0, body: text }];
+		chatLog = [...chatLog, { id: ++chatId, seat: 0, body: censorSwears(text) }];
 		pokes++;
 	}
 
 	function clearChat() {
-		for (const timer of chatTimers) clearTimeout(timer);
-		chatTimers.clear();
 		chatLog = [];
-		botTyping = false;
 	}
-
-	/** Once per results screen, the bot may open with a "gg". */
-	let opened = false;
-	$effect(() => {
-		if (!atResults) {
-			opened = false;
-			return;
-		}
-		if (opened) return;
-		opened = true;
-		botSays(chatOpener());
-	});
 
 	/** The award the bot last reacted to. Plain, so reacting doesn't re-run the effect. */
 	let reacted: unknown = null;
@@ -505,7 +468,6 @@
 					{names}
 					messages={chatLog}
 					send={sayToBot}
-					typingSeat={botTyping ? 1 : null}
 					closed={botLeft ? `${botName} left, so chat is closed.` : null}
 				/>
 			{/snippet}
