@@ -56,6 +56,8 @@ export interface RoomListing {
 	/** Absent on the rooms browser's fake room. */
 	max_players?: number;
 	players?: number;
+	/** Who's seated, in seat order. Empty for a moment while a new host sits down. */
+	player_names?: string[];
 	created_at: string;
 }
 
