@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '$lib/data';
-import { placeTable, ratingTable, statTable, statValue } from '.';
+import { placeTable, ratingSource, ratingTable, statTable, statValue } from '.';
 
 const sports = CATEGORIES.flatMap((category) => category.variants).filter((v) => statTable(v.id));
 
@@ -54,4 +54,13 @@ describe('stat tables', () => {
 			expect(new Set(Object.values(places)).size).toBe(Object.keys(places).length);
 		}
 	);
+});
+
+describe('rating sources', () => {
+	// The public pages cite these, so a ranking with no named source would go uncredited.
+	it('name a source for every ranking and none for a pool without one', () => {
+		for (const v of CATEGORIES.flatMap((category) => category.variants)) {
+			expect(ratingSource(v.id) !== null, v.id).toBe(ratingTable(v.id) !== null);
+		}
+	});
 });

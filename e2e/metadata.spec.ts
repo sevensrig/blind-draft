@@ -217,3 +217,21 @@ test('the online page is indexable and the live room pages are not', async ({ pa
 	expect(sitemap).not.toContain('/online/room');
 	expect(sitemap).not.toContain('/online/rooms');
 });
+
+test('llms.txt maps the site in plain text for language models', async ({ request }) => {
+	const res = await request.get('/llms.txt');
+	expect(res.status()).toBe(200);
+	const body = await res.text();
+	expect(body).toMatch(/^# \$20 Draft Game\n\n> \$20 Draft Game is a free two-player party game/);
+	expect(body).toContain(`(${ORIGIN}/faq)`);
+	expect(body).toContain(`(${ORIGIN}/nba)`);
+	expect(body).toContain('### How do you win the $20 draft game?');
+});
+
+test('a category page quotes its numbers and its sources', async ({ page }) => {
+	await page.goto('/nba');
+	const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+	expect(body).toMatch(/Cards per game 10, 5 roster slots each/i);
+	expect(body).toContain('NBA 2K27 player ratings');
+	expect(body).toContain("Bleacher Report's top 100 NBA players of all time");
+});

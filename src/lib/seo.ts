@@ -1,8 +1,46 @@
+import { CATEGORIES } from './data';
+import { ratingSource, statTable } from './data/stats';
+import type { Category, Variant } from './data/types';
+import { DEFAULT_SLOTS } from './game/engine';
+import { STEAL_CAP, TIER_POINTS } from './game/score';
 import { SITE_URL } from './site';
 
 /** Absolute canonical for a route. The root keeps no trailing slash, like `SITE_URL`. */
 export function canonical(path = '/'): string {
 	return path === '/' ? SITE_URL : `${SITE_URL}${path}`;
+}
+
+/**
+ * Counted from the data, never typed in: answer engines quote numbers, and a
+ * hand-written "twenty categories" had already gone stale at twenty-two.
+ */
+const BUILT_IN = CATEGORIES.filter((entry) => !entry.custom);
+export const CATEGORY_COUNT = BUILT_IN.length;
+export const ITEM_COUNT = BUILT_IN.reduce(
+	(sum, entry) => sum + entry.variants.reduce((n, pool) => n + pool.items.length, 0),
+	0
+);
+const POOL_SIZES = BUILT_IN.flatMap((entry) => entry.variants.map((pool) => pool.items.length));
+const BLENDED = ['nba-current', 'nba-all-time', 'nfl-current', 'nfl-all-time'].map(ratingSource);
+const listed = (parts: unknown[]) => `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+
+/** Deck size is twice the roster: every card finds an owner. */
+export function cardsPerGame(category: Category): number {
+	return 2 * (category.roster?.length ?? DEFAULT_SLOTS);
+}
+
+/** How a pool's picks are scored at the end, naming any outside ranking it uses. */
+export function scoringNote(pool: Variant): string {
+	const source = ratingSource(pool.id);
+	const stats = statTable(pool.id)
+		? pool.id.endsWith('all-time')
+			? 'career stats'
+			: "last season's stats"
+		: null;
+	if (stats && source) return `Real ${stats}, weighted equally with ${source}.`;
+	if (source) return `Ranked by ${source}.`;
+	if (stats) return `Real ${stats}, ranked against the rest of the pool.`;
+	return 'Hidden tiers, revealed on the results screen.';
 }
 
 export interface Faq {
@@ -56,8 +94,12 @@ export const FAQ: Faq[] = [
 		a: 'Nothing stops you. If you go broke with roster slots still empty, your opponent names a price on everything that comes after — and anything they pass on is yours for free. Spending your last dollar on the first great card is a real way to lose, and a real way to win.'
 	},
 	{
+		q: 'How do you win the $20 draft game?',
+		a: `The results screen scores both rosters and crowns a winner. Every pick earns ${TIER_POINTS.bad} to ${TIER_POINTS.great} points, plus up to ${STEAL_CAP} for a steal or minus ${STEAL_CAP} for an overpay against a fair price. Sports picks are scored on real stats; NBA and NFL weigh those equally with an outside ranking (${listed(BLENDED)}), and soccer is ranked by ${ratingSource('soccer-current')}. Everything else is scored on tiers kept hidden until the end. Make Your Own games are left unscored.`
+	},
+	{
 		q: 'What can you draft?',
-		a: 'Twenty built-in categories, including NBA, NFL, MLB, NHL and soccer players, iconic movies, superheroes, celebrities, childhood cartoons and nostalgia, fast food, desserts and a dream house — plus a Make Your Own mode where you type the list yourself.'
+		a: `${CATEGORY_COUNT} built-in categories holding ${ITEM_COUNT.toLocaleString('en-US')} items, including NBA, NFL, MLB, NHL and soccer players, iconic movies, superheroes, celebrities, childhood cartoons and nostalgia, fast food, desserts and a dream house — plus a Make Your Own mode where you type the list yourself. A ${DEFAULT_SLOTS}-slot game deals ${2 * DEFAULT_SLOTS} cards from a pool of ${Math.min(...POOL_SIZES)} to ${Math.max(...POOL_SIZES)}, so back-to-back drafts rarely look alike.`
 	}
 ];
 
