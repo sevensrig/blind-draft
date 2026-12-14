@@ -4,6 +4,9 @@
 	import { CATEGORY_COPY, FAQ } from '$lib/seo';
 	import { SITE_NAME } from '$lib/site';
 
+	/** The answer stays plain text for the markup; the link sits under it. */
+	const ONLINE_Q = 'Can you play the $20 draft game online with a friend?';
+
 	const guides = CATEGORIES.filter((entry) => CATEGORY_COPY[entry.id]);
 
 	/**
@@ -22,8 +25,8 @@
 </script>
 
 <Seo
-	title="$20 Draft Game — how to play, rules and FAQ"
-	description="How to play the $20 TikTok draft game: the rules, how many people can play, what you can draft, and what happens if you spend your whole budget early."
+	title="How to Play the $20 Draft Game — Rules & FAQ | 20 Dollar Draft Game"
+	description="How to play the $20 draft game: two players, $20 each, items revealed one at a time, open bidding, and the going-broke rule. Free in your browser, no account needed."
 	path="/faq"
 	{schema}
 />
@@ -43,6 +46,9 @@
 		<section class="qa">
 			<h2>{entry.q}</h2>
 			<p>{entry.a}</p>
+			{#if entry.q === ONLINE_Q}
+				<p class="go"><a href="/online">Start an online room</a></p>
+			{/if}
 		</section>
 	{/each}
 
@@ -118,6 +124,15 @@
 		font-size: 0.88rem;
 		font-weight: 600;
 		line-height: 1.45;
+	}
+
+	.qa .go {
+		margin-top: 0.4rem;
+	}
+
+	.qa .go a {
+		color: var(--ink);
+		font-weight: 900;
 	}
 
 	.browse h2 {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from './data';
-import { CATEGORY_COPY, FAQ, canonical } from './seo';
+import { CATEGORY_COPY, CATEGORY_COUNT, FAQ, ITEM_COUNT, canonical, scoringNote } from './seo';
 import { SITE_URL } from './site';
 
 /** A deliberate subset — see the note on `CATEGORY_COPY`. */
@@ -42,6 +42,8 @@ describe('category landing copy', () => {
 	it('shares no title or description between two categories', () => {
 		const titles = drafted.map((entry) => CATEGORY_COPY[entry.id].title);
 		const descriptions = drafted.map((entry) => CATEGORY_COPY[entry.id].description);
+		const homes = drafted.map((entry) => CATEGORY_COPY[entry.id].home);
+		expect(new Set(homes).size).toBe(homes.length);
 		expect(new Set(titles).size).toBe(titles.length);
 		expect(new Set(descriptions).size).toBe(descriptions.length);
 	});
@@ -67,7 +69,29 @@ describe('FAQ', () => {
 		}
 	});
 
+	it('still asks the question the FAQ page links to /online', () => {
+		expect(FAQ.map((entry) => entry.q)).toContain(
+			'Can you play the $20 draft game online with a friend?'
+		);
+	});
+
 	it('asks nothing twice', () => {
 		expect(new Set(FAQ.map((entry) => entry.q)).size).toBe(FAQ.length);
+	});
+});
+
+describe('quoted numbers', () => {
+	it('say the real category count, not a stale hand-typed one', () => {
+		const draft = FAQ.find((entry) => entry.q === 'What can you draft?')!;
+		expect(draft.a).toContain(`${CATEGORY_COUNT} built-in categories`);
+		expect(ITEM_COUNT).toBeGreaterThan(CATEGORY_COUNT * 20);
+	});
+
+	it('cite the outside ranking a pool is scored on', () => {
+		const pool = (id: string) => CATEGORIES.flatMap((c) => c.variants).find((v) => v.id === id)!;
+		expect(scoringNote(pool('nba-current'))).toMatch(/NBA 2K27/);
+		expect(scoringNote(pool('soccer-current'))).toMatch(/^Ranked by Fox Sports/);
+		expect(scoringNote(pool('mlb-all-time'))).toMatch(/career stats/);
+		expect(scoringNote(pool('movies'))).toMatch(/Hidden tiers/);
 	});
 });

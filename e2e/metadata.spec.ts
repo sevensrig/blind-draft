@@ -217,3 +217,49 @@ test('the online page is indexable and the live room pages are not', async ({ pa
 	expect(sitemap).not.toContain('/online/room');
 	expect(sitemap).not.toContain('/online/rooms');
 });
+
+test('llms.txt maps the site in plain text for language models', async ({ request }) => {
+	const res = await request.get('/llms.txt');
+	expect(res.status()).toBe(200);
+	const body = await res.text();
+	expect(body).toMatch(/^# \$20 Draft Game\n\n> \$20 Draft Game is a free two-player party game/);
+	expect(body).toContain(`(${ORIGIN}/faq)`);
+	expect(body).toContain(`(${ORIGIN}/nba)`);
+	expect(body).toContain('### How do you win the $20 draft game?');
+});
+
+test('a category page quotes its numbers and its sources', async ({ page }) => {
+	await page.goto('/nba');
+	const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+	expect(body).toMatch(/Cards per game 10, 5 roster slots each/i);
+	expect(body).toContain('NBA 2K27 player ratings');
+	expect(body).toContain("Bleacher Report's top 100 NBA players of all time");
+});
+
+/** Owner-approved on 2026-12-14, character for character. Change only with sign-off. */
+const APPROVED = [
+	['/', '20 Dollar Draft Game — $20 Draft Game | Free Two-Player TikTok Draft Game'],
+	['/faq', 'How to Play the $20 Draft Game — Rules & FAQ | 20 Dollar Draft Game'],
+	['/tutorial', 'How to Play the $20 Draft Game — Interactive Tutorial']
+] as const;
+
+for (const [path, title] of APPROVED) {
+	test(`${path} ships its approved title`, async ({ request }) => {
+		const html = await (await request.get(path)).text();
+		expect(html).toContain(`<title>${title.replace(/&/g, '&amp;')}</title>`);
+	});
+}
+
+test('the tutorial is in the sitemap', async ({ request }) => {
+	expect(await (await request.get('/sitemap.xml')).text()).toContain(
+		`<loc>${ORIGIN}/tutorial</loc>`
+	);
+});
+
+test('the FAQ links its online answer to the online page', async ({ page }) => {
+	await page.goto('/faq');
+	await expect(page.getByRole('link', { name: 'Start an online room' })).toHaveAttribute(
+		'href',
+		'/online'
+	);
+});

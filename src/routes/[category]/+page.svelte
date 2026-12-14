@@ -4,7 +4,8 @@
 	import { track } from '$lib/analytics';
 	import { categoryLandingEvent } from '$lib/analytics/events';
 	import { hasVariants } from '$lib/data';
-	import { canonical } from '$lib/seo';
+	import { DEFAULT_BUDGET } from '$lib/game/engine';
+	import { canonical, cardsPerGame, scoringNote } from '$lib/seo';
 	import { SITE_NAME, SITE_URL } from '$lib/site';
 	import type { PageData } from './$types';
 
@@ -12,6 +13,8 @@
 
 	const { category, copy } = $derived(data);
 	const path = $derived(`/${category.id}`);
+	const cards = $derived(cardsPerGame(category));
+	const poolSize = $derived(category.variants.reduce((n, pool) => n + pool.items.length, 0));
 
 	/** Enough names to be real content, few enough to stay a page and not a list. */
 	const SAMPLE = 24;
@@ -51,6 +54,22 @@
 		<span class="btn__sub">Two players · $20 each · free</span>
 	</a>
 
+	<!-- Plain numbers, read from the data: the line an answer engine lifts. -->
+	<section class="block">
+		<h2>Quick facts</h2>
+		<dl class="facts">
+			<div><dt>Players</dt><dd>2, on one phone or two</dd></div>
+			<div><dt>Budget</dt><dd>${DEFAULT_BUDGET} each, adjustable</dd></div>
+			<div>
+				<dt>Cards per game</dt>
+				<dd>
+					{cards}, {cards / 2} roster slots each{category.roster ? ', fixed' : ' by default'}
+				</dd>
+			</div>
+			<div><dt>In the pool</dt><dd>{poolSize} {category.roster ? 'players' : 'items'}</dd></div>
+		</dl>
+	</section>
+
 	{#if category.roster}
 		<section class="block">
 			<h2>The roster</h2>
@@ -87,6 +106,7 @@
 			{#if pool.items.length > SAMPLE}
 				<p class="more">…and {pool.items.length - SAMPLE} more.</p>
 			{/if}
+			<p><strong>Scoring:</strong> {scoringNote(pool)}</p>
 		</section>
 	{/each}
 
@@ -101,7 +121,7 @@
 	</section>
 
 	<footer class="foot">
-		<a class="btn btn--ghost" href="/">Pick a different category</a>
+		<a class="btn btn--ghost" href="/">{copy.home}</a>
 	</footer>
 </main>
 
@@ -189,6 +209,29 @@
 
 	.count {
 		color: var(--ink-muted);
+	}
+
+	.facts {
+		display: grid;
+		gap: 0.35rem;
+		margin: 0;
+	}
+
+	.facts div {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		font-size: 0.92rem;
+	}
+
+	.facts dt {
+		font-weight: 900;
+	}
+
+	.facts dd {
+		margin: 0;
+		font-weight: 600;
+		text-align: right;
 	}
 
 	.slots {

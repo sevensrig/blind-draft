@@ -289,8 +289,8 @@
 		     inside the collapsed block, so it's indexable without competing on
 		     screen. -->
 		<p class="rules__what">
-			$20 Draft Game is a free two-player party game played in a browser — the $20 TikTok draft
-			game you've seen going around, sometimes called a blind draft. You each get a $20 budget and
+			$20 Draft Game is a free two-player party game played in a browser — the viral 20 dollar draft
+			game ($20 draft) you've seen going around on TikTok, sometimes called a blind draft. You each get a $20 budget and
 			bid against each other for items revealed one at a time.
 		</p>
 		<ol>
@@ -305,6 +305,11 @@
 			</li>
 			<li>Both broke? The rest are handed out free, alternating, until both rosters are full.</li>
 		</ol>
+		<p class="rules__what">
+			The 20 dollar draft is a $20 draft bidding game: two players, $20 each, bidding on items one
+			at a time until every item is claimed. Some people call it a 20 dollar auction game — same
+			rules, same blind reveals, same going-broke endgame.
+		</p>
 	</details>
 
 	<!-- Sits directly under the rules and matches them: one row expands, the other

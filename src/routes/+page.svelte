@@ -43,7 +43,7 @@
 </script>
 
 <Seo
-	title="$20 Draft Game — the TikTok draft game, free for two players"
+	title="20 Dollar Draft Game — $20 Draft Game | Free Two-Player TikTok Draft Game"
 	description={SITE_DESCRIPTION}
 	path="/"
 />

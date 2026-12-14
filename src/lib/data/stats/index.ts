@@ -53,6 +53,19 @@ export function ratingTable(variantId: string): Record<string, number> | null {
 	return RATINGS[variantId] ?? null;
 }
 
+/** Who each ranking in `RATINGS` comes from, cited on the public pages. */
+const RATING_SOURCES: Record<string, string> = {
+	'nba-current': 'NBA 2K27 player ratings',
+	'nba-all-time': "Bleacher Report's top 100 NBA players of all time",
+	'nfl-current': 'the NFL Top 100 Players of 2026',
+	'nfl-all-time': "CBS Sports' 100 greatest NFL players",
+	'soccer-current': "Fox Sports' top 100 players for the 2026 World Cup"
+};
+
+export function ratingSource(variantId: string): string | null {
+	return RATING_SOURCES[variantId] ?? null;
+}
+
 const PLACES: Record<string, Record<string, number>> = {
 	'nba-current': NBA_CURRENT_PLACES,
 	'nfl-current': NFL_CURRENT_PLACES,
