@@ -255,3 +255,11 @@ test('the tutorial is in the sitemap', async ({ request }) => {
 		`<loc>${ORIGIN}/tutorial</loc>`
 	);
 });
+
+test('the FAQ links its online answer to the online page', async ({ page }) => {
+	await page.goto('/faq');
+	await expect(page.getByRole('link', { name: 'Start an online room' })).toHaveAttribute(
+		'href',
+		'/online'
+	);
+});

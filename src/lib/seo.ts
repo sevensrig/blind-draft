@@ -74,6 +74,10 @@ export const FAQ: Faq[] = [
 		a: 'The $20 draft, the 20 dollar draft game, the twenty dollar draft, the $20 TikTok draft game, the TikTok $20 draft, the $20 blind draft, the $20 budget draft, the 20 dollar draft challenge, or just the $20 draft challenge. They all mean the same game: a $20 budget, two players, and blind bidding on whatever the deck turns over next.'
 	},
 	{
+		q: 'Is the 20 dollar auction game the same thing?',
+		a: "Yes. Some people call the $20 draft a 20 dollar auction game or a 20 dollar bidding game. It's the same game: two players, $20 each, bidding on items revealed one at a time until every item is claimed."
+	},
+	{
 		q: 'How do you play the $20 draft game?',
 		a: 'An item is revealed. Either player can open the bidding — there is no turn order — and you raise back and forth by at least $1 until one of you stops. The other wins it at the final price. Repeat until both rosters are full, then compare.'
 	},

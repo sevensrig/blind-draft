@@ -69,6 +69,12 @@ describe('FAQ', () => {
 		}
 	});
 
+	it('still asks the question the FAQ page links to /online', () => {
+		expect(FAQ.map((entry) => entry.q)).toContain(
+			'Can you play the $20 draft game online with a friend?'
+		);
+	});
+
 	it('asks nothing twice', () => {
 		expect(new Set(FAQ.map((entry) => entry.q)).size).toBe(FAQ.length);
 	});
