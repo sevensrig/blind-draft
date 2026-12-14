@@ -235,3 +235,23 @@ test('a category page quotes its numbers and its sources', async ({ page }) => {
 	expect(body).toContain('NBA 2K27 player ratings');
 	expect(body).toContain("Bleacher Report's top 100 NBA players of all time");
 });
+
+/** Owner-approved on 2026-12-14, character for character. Change only with sign-off. */
+const APPROVED = [
+	['/', '20 Dollar Draft Game — $20 Draft Game | Free Two-Player TikTok Draft Game'],
+	['/faq', 'How to Play the $20 Draft Game — Rules & FAQ | 20 Dollar Draft Game'],
+	['/tutorial', 'How to Play the $20 Draft Game — Interactive Tutorial']
+] as const;
+
+for (const [path, title] of APPROVED) {
+	test(`${path} ships its approved title`, async ({ request }) => {
+		const html = await (await request.get(path)).text();
+		expect(html).toContain(`<title>${title.replace(/&/g, '&amp;')}</title>`);
+	});
+}
+
+test('the tutorial is in the sitemap', async ({ request }) => {
+	expect(await (await request.get('/sitemap.xml')).text()).toContain(
+		`<loc>${ORIGIN}/tutorial</loc>`
+	);
+});

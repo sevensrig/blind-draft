@@ -109,6 +109,8 @@ export interface CategoryCopy {
 	description: string;
 	/** Two sentences, written per category — a templated line would read as filler. */
 	intro: string;
+	/** The footer link home, worded per page so no anchor repeats across them. */
+	home: string;
 }
 
 /**
@@ -123,6 +125,7 @@ export interface CategoryCopy {
  */
 export const CATEGORY_COPY: Record<string, CategoryCopy> = {
 	nba: {
+		home: 'Play the 20 dollar draft game',
 		title: 'NBA $20 Draft — build a starting five',
 		description:
 			'Play the $20 draft game with NBA players. Bid blind on a starting five, current rosters or all-time legends, two players and $20 each. Free in your browser.',
@@ -130,6 +133,7 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
 			"The NBA version is the one most people picture when they hear about the $20 draft on TikTok. It stocks a full starting five — point guard through centre — and the deck is built so a sensible lineup is always there if you can afford it. Any player can fill any open slot, so paying up for a second centre is your problem, not the game's."
 	},
 	nfl: {
+		home: 'Back to the 20 dollar draft game',
 		title: 'NFL $20 Draft — QB, RB, two WR, flex',
 		description:
 			'Play the $20 draft game with NFL players. Draft a QB, running back, two receivers and a flex on a $20 budget. Current stars or all-time greats. Free, two players.',
@@ -137,6 +141,7 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
 			'The NFL draft fills a fantasy-style offence: quarterback, running back, two receivers and a flex. The pools are offence-only, because there is no defensive slot to draft into and a linebacker nobody can start is a dead card.'
 	},
 	celebrities: {
+		home: 'Start a 20 dollar draft',
 		title: 'Celebrity $20 Draft — assemble an entourage',
 		description:
 			'Play the $20 draft game with celebrities. Bid blind on who joins your entourage, two players and $20 each. Free in your browser, nothing to download.',
@@ -144,6 +149,7 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
 			'An entourage draft, where the argument is never really about who is more famous. Expect to spend eleven dollars on someone you cannot defend out loud and feel good about it.'
 	},
 	nostalgia: {
+		home: 'Play the 20 dollar draft with friends',
 		title: 'Childhood Nostalgia $20 Draft — toys, snacks and trends',
 		description:
 			'Play the $20 draft game with childhood nostalgia — toys, snacks, trends and the internet you grew up on. Two players, $20 each. Free in your browser.',
@@ -151,6 +157,7 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
 			"Toys, snacks, playground trends and the YouTubers nobody admits to having watched. This category exists because the show-only pools could never produce a lineup of fidget spinners and Dippin' Dots, which turned out to be the single best thing to bid on."
 	},
 	movies: {
+		home: 'Pick another 20 dollar draft category',
 		title: 'Movies $20 Draft — draft the marquee',
 		description:
 			'Play the $20 draft game with iconic movies. Bid blind on the marquee, two players and $20 each. Free in your browser, nothing to install.',

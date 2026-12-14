@@ -22,8 +22,8 @@
 </script>
 
 <Seo
-	title="$20 Draft Game — how to play, rules and FAQ"
-	description="How to play the $20 TikTok draft game: the rules, how many people can play, what you can draft, and what happens if you spend your whole budget early."
+	title="How to Play the $20 Draft Game — Rules & FAQ | 20 Dollar Draft Game"
+	description="How to play the $20 draft game: two players, $20 each, items revealed one at a time, open bidding, and the going-broke rule. Free in your browser, no account needed."
 	path="/faq"
 	{schema}
 />

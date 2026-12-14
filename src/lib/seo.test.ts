@@ -42,6 +42,8 @@ describe('category landing copy', () => {
 	it('shares no title or description between two categories', () => {
 		const titles = drafted.map((entry) => CATEGORY_COPY[entry.id].title);
 		const descriptions = drafted.map((entry) => CATEGORY_COPY[entry.id].description);
+		const homes = drafted.map((entry) => CATEGORY_COPY[entry.id].home);
+		expect(new Set(homes).size).toBe(homes.length);
 		expect(new Set(titles).size).toBe(titles.length);
 		expect(new Set(descriptions).size).toBe(descriptions.length);
 	});

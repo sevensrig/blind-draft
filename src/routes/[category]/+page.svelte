@@ -121,7 +121,7 @@
 	</section>
 
 	<footer class="foot">
-		<a class="btn btn--ghost" href="/">Pick a different category</a>
+		<a class="btn btn--ghost" href="/">{copy.home}</a>
 	</footer>
 </main>
 

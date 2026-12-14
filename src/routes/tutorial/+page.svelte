@@ -63,8 +63,8 @@
 </script>
 
 <Seo
-	title="$20 Draft Game — interactive tutorial"
-	description="Learn the $20 draft game in a minute: a guided practice draft that walks you through revealing items, bidding, raising and letting things go."
+	title="How to Play the $20 Draft Game — Interactive Tutorial"
+	description="Learn how to play the 20 dollar draft game in 1 minute: bid on items one at a time with a $20 budget, claim every item, and use the going-broke rule. Free, two players, in your browser."
 	path="/tutorial"
 />
 

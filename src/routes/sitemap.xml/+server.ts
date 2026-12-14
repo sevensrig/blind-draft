@@ -17,6 +17,7 @@ export const prerender = true;
 const paths = [
 	'/',
 	'/faq',
+	'/tutorial',
 	'/online',
 	'/privacy',
 	...CATEGORIES.filter((entry) => CATEGORY_COPY[entry.id]).map((entry) => `/${entry.id}`)
